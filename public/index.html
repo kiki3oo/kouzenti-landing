@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مقلاة الإينوكس — Kouzenti كوزينتي</title>
+<link rel="icon" type="image/png" href="images/icon.png">
+<meta name="claude:search" content="Mobile landing page in Moroccan Darija for a stainless steel deep-frying pot sold cash on delivery. Visitors read the benefits, compare with a regular pan, pick one of three bundle offers and fill an order form. Orange and steel-grey e-commerce product page, similar to a COD sales page.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   CONFIG — عمّر هاد القيم قبل ما تنشر (كلشي لي فيه ⚠️ خاصو يتأكد مع المورد)
+   ========================================================= */
+:root{
+  --ink:#2e1c16; --muted:#6b5d57; --bg:#fff9ee; --card:#ffffff;
+  --steel:#e9edf0; --line:#e3e6ea;
+  --brand:#cf3f24; --brand-dark:#a8321b; --ok:#2b8a3e; --gold:#ffb933;
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Cairo',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;font-size:17px;padding-bottom:84px}
+img,video{max-width:100%;display:block}
+.wrap{max-width:560px;margin:0 auto;padding:0 18px}
+h1,h2,h3{line-height:1.35;font-weight:900}
+h2{font-size:26px;margin-bottom:14px}
+.sec{padding:38px 0}
+.sec.alt{background:var(--steel)}
+
+/* top bar */
+.topbar{background:var(--ink);color:#fff;font-size:14px;font-weight:600;text-align:center;padding:8px 10px}
+.topbar span{margin:0 6px;white-space:nowrap}
+
+.brandbar{background:var(--bg);border-bottom:1px solid var(--line);padding:8px 0;text-align:center}
+.brandbar img{height:58px;width:auto;margin:0 auto}
+/* hero */
+.hero{padding:18px 0 30px}
+.media{border-radius:var(--r);overflow:hidden;background:linear-gradient(145deg,#f1f3f5,#dee2e6);aspect-ratio:1/1;position:relative}
+.media img,.media video{width:100%;height:100%;object-fit:cover}
+.ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#868e96;font-size:14px;text-align:center;padding:20px;gap:6px}
+.ph b{font-size:44px}
+.badge{display:inline-block;background:#fff4e6;color:var(--brand-dark);font-weight:700;font-size:14px;padding:4px 12px;border-radius:99px;margin:16px 0 8px}
+.hero h1{font-size:29px}
+.hero h1 em{font-style:normal;color:var(--brand)}
+.lead{color:var(--muted);margin:8px 0 14px}
+.price{display:flex;align-items:baseline;gap:12px;margin:6px 0 16px}
+.price .now{font-size:34px;font-weight:900;color:var(--brand)}
+.price .note{font-size:14px;color:var(--ok);font-weight:700}
+.btn{display:block;width:100%;text-align:center;background:var(--brand);color:#fff;font-family:inherit;font-weight:900;font-size:20px;border:0;border-radius:14px;padding:16px;cursor:pointer;text-decoration:none;box-shadow:0 6px 18px rgba(217,72,15,.28)}
+.btn:active{transform:translateY(1px)}
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.trust div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;font-size:13px;font-weight:700}
+.trust i{font-style:normal;font-size:22px;display:block}
+
+/* problem */
+.pain p{margin-bottom:10px}
+.pain .hl{background:#fff;border-right:5px solid var(--brand);padding:14px 16px;border-radius:10px;font-weight:700}
+
+/* features */
+.feat{display:grid;gap:12px}
+.f{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.f .ic{flex:0 0 46px;height:46px;border-radius:12px;background:#fff4e6;display:flex;align-items:center;justify-content:center;font-size:24px}
+.f h3{font-size:18px}
+.f p{font-size:15px;color:var(--muted)}
+
+/* uses */
+.uses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.uses div{background:var(--card);border-radius:14px;padding:14px;text-align:center;font-weight:700;border:1px solid var(--line)}
+.uses i{font-style:normal;font-size:30px;display:block}
+
+/* compare */
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:var(--r);overflow:hidden;font-size:15px}
+th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:center}
+th{background:var(--ink);color:#fff}
+td:first-child{text-align:right;font-weight:700}
+.y{color:var(--ok);font-weight:900}.n{color:#c92a2a;font-weight:900}
+
+/* gallery */
+.gal{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.gal .media{aspect-ratio:3/4}
+.cap{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;font-weight:700;font-size:14px;padding:22px 10px 8px;text-align:center}
+.box{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center}
+.box .media{aspect-ratio:1/1;background:#fff}
+.box .media img{object-fit:contain}
+.box ul{list-style:none;display:grid;gap:8px;font-weight:700}
+.box li::before{content:"✓ ";color:var(--ok)}
+
+/* offers + form */
+.order{background:var(--card);border:2px solid var(--brand);border-radius:20px;padding:20px}
+.offers{display:grid;gap:10px;margin:14px 0 18px}
+.off{position:relative;display:flex;align-items:center;gap:12px;border:2px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;background:#fff}
+.off input{accent-color:var(--brand);width:22px;height:22px}
+.off .t{flex:1}
+.off .t b{display:block;font-size:17px}
+.off .t small{color:var(--muted);font-size:13px}
+.off .p{font-weight:900;font-size:22px;color:var(--brand);white-space:nowrap}
+.off.sel{border-color:var(--brand);background:#fff8f3}
+.off .tag{position:absolute;top:-11px;left:12px;background:var(--gold);color:#1b1f24;font-size:12px;font-weight:900;padding:1px 10px;border-radius:99px}
+label.fl{display:block;font-weight:700;font-size:15px;margin:10px 0 4px}
+.in{width:100%;font-family:inherit;font-size:17px;padding:13px 14px;border:1.5px solid #ced4da;border-radius:12px;background:#fff}
+.in:focus{outline:none;border-color:var(--brand)}
+.err{color:#c92a2a;font-size:13px;min-height:18px}
+.sum{display:flex;justify-content:space-between;font-weight:900;font-size:18px;margin:16px 0 12px;padding-top:12px;border-top:1px dashed var(--line)}
+.fine{font-size:13px;color:var(--muted);text-align:center;margin-top:10px}
+.done{display:none;text-align:center;padding:26px 6px}
+.done b{font-size:50px;display:block}
+
+/* guarantee */
+.gar{display:grid;gap:10px}
+.gar div{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:14px;padding:14px;border:1px solid var(--line)}
+.gar i{font-style:normal;font-size:26px}
+
+/* faq */
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+summary{font-weight:700;cursor:pointer;list-style:none}
+summary::after{content:'+';float:left;font-weight:900;color:var(--brand)}
+details[open] summary::after{content:'–'}
+details p{color:var(--muted);margin-top:8px;font-size:15px}
+
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.vcard{background:#fff;border-radius:16px;padding:10px 10px 12px;border:3px solid}
+.vcard.bad{border-color:#e03131}.vcard.good{border-color:#2b8a3e}
+.vh{font-weight:900;font-size:20px;text-align:center;border-radius:10px;padding:4px;color:#fff}
+.bad .vh{background:#e03131}.good .vh{background:#2b8a3e}
+.vcard svg{width:100%;height:auto;margin:6px 0}
+.vcard ul{list-style:none;display:grid;gap:6px}
+.vcard li{display:flex;flex-direction:column;align-items:center;text-align:center;background:#f8f9fa;border-radius:10px;padding:6px 4px;font-size:14px}
+.vcard .ic{font-size:24px;line-height:1.2}
+.steps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.st{position:relative;text-align:center}
+.st .media{aspect-ratio:3/4}
+.st .n{position:absolute;top:8px;right:8px;width:38px;height:38px;border-radius:50%;background:var(--brand);color:#fff;font-weight:900;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.st p{font-weight:900;font-size:16px;margin-top:6px}
+.tiles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.tiles div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tiles i{font-style:normal;font-size:40px;line-height:1.2}
+.tiles b{font-size:17px}
+.tiles small{font-size:13px;color:var(--muted);line-height:1.5}
+.listen{display:none;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;background:#fff;border:2px solid var(--brand);color:var(--brand-dark);font-family:inherit;font-weight:900;font-size:18px;border-radius:14px;padding:12px;cursor:pointer}
+.cmp{position:relative;margin:0 0 8px;border-radius:16px;overflow:hidden}
+.cmp img{width:100%;height:auto}
+.tag2{position:absolute;top:10px;color:#fff;font-weight:900;font-size:16px;padding:3px 12px;border-radius:99px}
+.tag2.r{right:10px;background:#2b8a3e}.tag2.l{left:10px;background:#e03131}
+.cmpcap{text-align:center;font-weight:900;font-size:17px;margin:4px 0 14px}
+.painimg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:16px}
+.painimg figure{margin:0;position:relative;border-radius:14px;overflow:hidden;aspect-ratio:1/1;border:3px solid #e03131}
+.painimg figure:first-child{grid-column:1/-1;aspect-ratio:2/1}
+.painimg img{width:100%;height:100%;object-fit:cover}
+.painimg figcaption{position:absolute;bottom:0;left:0;right:0;background:rgba(224,49,49,.92);color:#fff;font-weight:900;font-size:14px;text-align:center;padding:6px 4px}
+.heroimg{aspect-ratio:750/1002}
+.hb,.hp{position:absolute;z-index:2;color:#fff;text-align:center;font-weight:900}
+.hb{left:1.5%;top:1.5%;width:32%;aspect-ratio:1/1;border-radius:50%;background:#e03131;border:3px solid #ffd43b;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;line-height:1.3;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.hb b{font-size:16px;color:#ffd43b}
+.hp{right:2%;top:3%;width:36%;display:flex;flex-direction:column;gap:4px}
+.hp span{background:rgba(0,0,0,.55);border-radius:99px;padding:3px 6px;font-size:14px}
+.hp em{font-style:normal;background:#ffd43b;color:#1b1f24;border-radius:10px;padding:2px 6px;font-size:18px}
+.pic{margin:0 0 10px;border-radius:16px;overflow:hidden;position:relative}
+.pic img{width:100%;height:auto}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 8px}
+.four span{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 2px;text-align:center;font-size:28px;line-height:1.2}
+.four b{display:block;font-size:15px}
+/* sticky */
+.sticky{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:10px 18px;z-index:9;transition:transform .25s}
+.sticky.hide{transform:translateY(110%)}
+.sticky .btn{max-width:560px;margin:0 auto;font-size:18px;padding:13px}
+footer{text-align:center;font-size:13px;color:var(--muted);padding:24px 0}
+</style>
+</head>
+<body>
+
+<div class="topbar"><span>🚚 التوصيل فابور لجميع المدن</span><span>💵 الخلاص عند الاستلام</span></div>
+
+<div class="brandbar"><img src="images/logo.png" alt="Kouzenti — خلي مطبخك يتألق" width="948" height="314"></div>
+
+<!-- HERO -->
+<header class="hero"><div class="wrap">
+  <div class="media heroimg" data-img="hero">
+    <div class="ph"><b>🍟</b>صورة المنتوج</div>
+  </div>
+  <span class="badge">🌙 وجدي لرمضان · مقلاة إينوكس بالسلة والغطا</span>
+  <h1>البريوات والسمبوسك والبطاطا… <em>بشوية ديال الزيت</em> وبلا ما تعمر الكوزينة بالتشطشيط</h1>
+  <p class="lead">مقلاة عميقة وضيقة من الإينوكس: الزيت كيطلع فالعلو ماشي فالعرض، يعني كتحتاج زيت أقل باش يتغطاو الماكلة. معاها سلة باش تخرج الماكلة وتقطّر الزيت فثانية، وغطا باش تخبي الزيت.</p>
+  <div class="price"><span class="now" id="heroPrice">299 درهم</span><span class="note">للزوج · التوصيل فابور</span></div>
+  <a href="#order" class="btn">بغيت نطلب دابا ←</a>
+  <button type="button" class="listen" id="listen">🔊 سمعي الشرح بالدارجة</button>
+  <div class="trust">
+    <div><i>📦</i>حل الكولي قبل ما تخلص</div>
+    <div><i>🚚</i>توصيل فابور</div>
+    <div><i>☎️</i>كنعيطو ليك نأكدو</div>
+  </div>
+</div></header>
+
+<!-- VISUAL COMPARE -->
+<section class="sec alt"><div class="wrap">
+  <figure class="pic"><img src="images/compare.jpg" alt="شوفي الفرق: نفس الزيت فالطاوة وفالمقلاة" loading="eager"></figure>
+</div></section>
+
+<!-- STEPS -->
+<section class="sec"><div class="wrap">
+  <h2 style="text-align:center">ساهلة: 4 خطوات</h2>
+  <div class="steps">
+    <div class="st"><div class="media" data-img="s1"><div class="ph"><b>1</b></div></div><span class="n">1</span><p>حطي الزيت</p></div>
+    <div class="st"><div class="media" data-img="s2"><div class="ph"><b>2</b></div></div><span class="n">2</span><p>حطي الماكلة فالسلة</p></div>
+    <div class="st"><div class="media" data-img="s3"><div class="ph"><b>3</b></div></div><span class="n">3</span><p>رفعي السلة… الزيت كيقطر</p></div>
+    <div class="st"><div class="media" data-img="s4"><div class="ph"><b>4</b></div></div><span class="n">4</span><p>الماكلة جاهزة ✓</p></div>
+  </div>
+</div></section>
+
+<!-- MULTI -->
+<section class="sec alt"><div class="wrap">
+  <figure class="pic"><img src="images/multi.jpg" alt="مقلاة وحدة 4 خدمات: قلي، سلق، تصفية، تخزين" loading="lazy"></figure>
+</div></section>
+
+<!-- HANDLE -->
+<section class="sec"><div class="wrap">
+  <figure class="pic"><img src="images/handle.jpg" alt="يد طويلة بالسيليكون، يديك بعيدة على الزيت السخون" loading="lazy"></figure>
+</div></section>
+
+<!-- PROBLEM -->
+<section class="sec alt pain"><div class="wrap">
+  <h2>نتي عارفة هاد السيناريو 👇</h2>
+  <div class="painimg">
+    <figure><img src="images/pain1.jpg" alt="زيت كثير فالطاوة" loading="lazy"><figcaption>✕ زيت بزاف 💸</figcaption></figure>
+    <figure><img src="images/pain2.jpg" alt="الزيت متشطشط على الحيط والفورنو" loading="lazy"><figcaption>✕ تشطشيط 😩</figcaption></figure>
+    <figure><img src="images/pain3.jpg" alt="الزيت السخون كيضرب اليد" loading="lazy"><figcaption>✕ الزيت السخون كيضرب 🔥</figcaption></figure>
+  </div>
+  <p>العشية ديال رمضان، الفطور قرب، وباقي خاصك تقلي البريوات والسمبوسك… كتجبد الطاوة الكبيرة، كتخوي فيها نص قرعة ديال الزيت، والزيت السخون كيتشطشط على الفورنو والحيط… وعليك نتي.</p>
+  <p>وغدا عاوتاني نفس القصة. ومن بعد كيبقى ليك زيت كثير، ما عرفتي فين تخبيه ولا تلوحو.</p>
+  <p class="hl">الحل ماشي تبطل القلي… الحل هو تقلي فإناء مصمم للقلي: عميق، ضيق، ومعاه سلة.</p>
+</div></section>
+
+<!-- FEATURES -->
+<section class="sec"><div class="wrap">
+  <h2 style="text-align:center">علاش هاد المقلاة؟</h2>
+  <div class="tiles">
+    <div><i>🫗</i><b>زيت قليل</b><small>الزيت كيطلع فالعلو ماشي فالعرض</small></div>
+    <div><i>🧺</i><b>سلة كتقطر</b><small>كترفعها والزيت كيرجع بوحدو</small></div>
+    <div><i>🍲</i><b>معاها الغطا</b><small>كتخبي فيها الزيت نقي</small></div>
+    <div><i>✨</i><b>إينوكس بلا طلاء</b><small>ما كيتقشرش، ساهل فالغسيل</small></div>
+    <div><i>🔥</i><b>بوطاغاز وبلاك</b><small>كتخدم على الرشو ديال الكوزينة</small></div>
+    <div><i>🫙</i><b>منقار للزيت</b><small>كتخوي الزيت بلا ما يسيل</small></div>
+  </div>
+</div></section>
+
+<!-- IN THE BOX -->
+<section class="sec"><div class="wrap">
+  <h2>شنو كاين فالبواطة؟</h2>
+  <div class="box">
+    <div class="media" data-img="box"><div class="ph"><b>📦</b>المقلاة + السلة</div></div>
+    <ul><li>مقلاة إينوكس بلا طلاء</li><li>سلة بيد سيليكون</li><li>غطا إينوكس</li><li>منقار باش تخوي الزيت</li></ul>
+  </div>
+</div></section>
+
+<!-- USES -->
+<section class="sec"><div class="wrap">
+  <h2>من طبلة رمضان حتى الماكلة ديال كل نهار</h2>
+  <div class="uses">
+    <div><i>🥟</i>بريوات</div>
+    <div><i>🔺</i>سمبوسك</div>
+    <div><i>🍯</i>شباكية</div>
+    <div><i>🐟</i>حوت وصردين</div>
+    <div><i>🍟</i>بطاطا مقلية</div>
+    <div><i>🍗</i>دجاج وكفتة</div>
+    <div><i>🍤</i>كروكيت</div>
+    <div><i>🍝</i>تسلق المقارونية والخضرة</div>
+  </div>
+</div></section>
+
+<!-- ORDER -->
+<section class="sec" id="order"><div class="wrap">
+  <div class="order">
+    <div id="formBox">
+      <h2 style="text-align:center;margin:0">اختار العرض ديالك</h2>
+      <p class="fine" style="margin-top:2px">الخلاص عند الاستلام · التوصيل فابور</p>
+      <div class="offers" id="offers"></div>
+
+      <form id="f" novalidate>
+        <label class="fl" for="name">الإسم الكامل</label>
+        <input class="in" id="name" autocomplete="name" placeholder="مثال: فاطمة الزهراء">
+        <div class="err" id="e-name"></div>
+
+        <label class="fl" for="phone">رقم الهاتف</label>
+        <input class="in" id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="06XXXXXXXX" dir="ltr" style="text-align:right">
+        <div class="err" id="e-phone"></div>
+
+        <label class="fl" for="city">المدينة والعنوان</label>
+        <input class="in" id="city" autocomplete="street-address" placeholder="مثال: الدار البيضاء، حي السلام">
+        <div class="err" id="e-city"></div>
+
+        <div class="sum"><span>المجموع</span><span id="total">299 درهم</span></div>
+        <button class="btn" type="submit" id="sb">أكّد الطلب ديالي ✓</button>
+        <p class="fine">غادي نعيطو ليك باش نأكدو قبل الإرسال. ما كتخلص حتى توصلك وتشوفها.</p>
+      </form>
+    </div>
+    <div class="done" id="done">
+      <b>✅</b>
+      <h2>توصلنا بالطلب ديالك!</h2>
+      <p>غادي نعيطو ليك قريب باش نأكدو معاك. خلي التليفون قريب منك 🙏</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- GUARANTEE -->
+<section class="sec alt"><div class="wrap">
+  <h2>شري وانت مرتاح</h2>
+  <div class="gar">
+    <div><i>📦</i><p><b>حل الكولي وشوف قبل ما تخلص.</b> إلا ما عجباتكش، ما كتخلص والو.</p></div>
+    <div><i>☎️</i><p><b>كنعيطو ليك قبل الإرسال</b> باش نأكدو العنوان والعرض.</p></div>
+    <div><i>🚚</i><p><b>التوصيل فابور</b> لجميع المدن. كنصيفطو الطلب مباشرة من بعد ما نأكدو معاك.</p></div>
+  </div>
+</div></section>
+
+<!-- FAQ -->
+<section class="sec"><div class="wrap">
+  <h2>أسئلة كتطرح بزاف</h2>
+  <details><summary>شحال كيدّي من الزيت؟</summary><p>السعة ديالها 1200 مل (1.2 لتر). معاها سلة وغطا. ما كتحتاجش تعمرها كاملة: غير الزيت اللي يغطي الماكلة.</p></details>
+  <details><summary>واش كيكفي لعائلة؟</summary><p>هي مقلاة صغيرة وعملية (1.2 لتر) للقليات ديال كل نهار: كتقلي على دفعات بشوية ديال الزيت. إلا عندك عائلة كبيرة ولا ضياف، باك الجوج كيخليك تقلي جوج حوايج فنفس الوقت.</p></details>
+  <details><summary>واش الإينوكس كيصدّا؟</summary><p>الإينوكس مقاوم للصدأ فالاستعمال العادي، وما فيه حتى طلاء. نشفيه مزيان من بعد الغسيل باش يبقى كيلمع.</p></details>
+  <details><summary>واش توصلني قبل رمضان؟</summary><p>إلا طلبتي دابا، كنعيطو ليك نأكدو ونصيفطوها مباشرة. كل ما طلبتي بكري كل ما كنتي مرتاحة قبل الشهر.</p></details>
+  <details><summary>كيفاش كنخلص؟</summary><p>كتخلص كاش للموزع ملي توصلك المقلاة، وتقدر تحل الكولي وتشوفها قبل.</p></details>
+  <details><summary>إلا وصلاتني فيها عيب؟</summary><p>كتحل الكولي قدام الموزع قبل ما تخلص. إلا لقيتي فيها شي عيب، ما تخلص والو ورجعها معاه.</p></details>
+</div></section>
+
+<footer><img src="images/icon.png" alt="" width="40" height="42" style="margin:0 auto 6px"><b>Kouzenti — كوزينتي</b><br>خلي مطبخك يتألق<br>© <span id="y"></span> — جميع الحقوق محفوظة</footer>
+
+<div class="sticky" id="sticky"><a href="#order" class="btn">اطلب دابا — الخلاص عند الاستلام</a></div>
+
+<script>
+/* ================= CONFIG ================= */
+const CONFIG = {
+  // ⚠️ عمّر endpoint ديال Sanadokom (POST JSON). خليه خاوي = mode démo (ما كيتصيفط والو).
+  ORDER_ENDPOINT: "/api/orders",
+  // Meta Pixel ID (dataset Kouzenti). خاوي = الـPixel طافي
+  PIXEL_ID: "",
+  PRODUCT: "Friteuse Inox",
+  OFFERS: [
+    {id:"1", qty:1, price:199, title:"مقلاة وحدة",          sub:"للاستعمال اليومي"},
+    {id:"2", qty:2, price:299, title:"باك رمضان: جوج مقلات", sub:"وحدة للبريوات ووحدة للبطاطا ولا الحوت · كتوفر 99 درهم", tag:"🌙 باك رمضان", def:true},
+    {id:"3", qty:3, price:399, title:"3 مقلات",             sub:"ليك وللواليدة ولا الأخت · كتوفر 198 درهم"}
+  ],
+  // صور/فيديوهات: حط روابط ديالك هنا (mp4 ولا jpg/png/webp/gif). خاوي = placeholder.
+  MEDIA: { hero:"images/hero_ai.jpg", s1:"images/s1.jpg", s2:"images/s2.jpg", s3:"images/s3.jpg", s4:"images/s4.jpg", box:"images/box.jpg" },
+  // 🔊 فوكال بالدارجة (mp3) للي ما كيقراوش — مثال: "audio/explication.mp3". خاوي = الزر ما كيبانش
+  AUDIO: ""
+  // ⚠️ صور مؤقتة (ماشي ديالنا) — بدلهم بالتصاور ديالك قبل إطلاق الإعلانات
+};
+/* ========================================== */
+
+// ad params (UTM / fbclid) — كيتحفظو حتى إلا تبدلات الصفحة
+const EVENT_ID=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2));
+function cookie(n){const m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):undefined;}
+function adParams(){let s={};try{s=JSON.parse(localStorage.getItem('kz_ad')||'{}');}catch(e){}return s;}
+(function keepAd(){const p=new URLSearchParams(location.search),k=['utm_source','utm_campaign','utm_term','utm_content','fbclid'];
+  if(k.some(x=>p.get(x))){const s=adParams();k.forEach(x=>{if(p.get(x))s[x]=p.get(x);});s.at=Date.now();try{localStorage.setItem('kz_ad',JSON.stringify(s));}catch(e){}}})();
+function fbc(){const c=cookie('_fbc');if(c)return c;const a=adParams();return a.fbclid?'fb.1.'+(a.at||Date.now())+'.'+a.fbclid:undefined;}
+// Meta Pixel (كيتشعل غير إلا تعمر PIXEL_ID، وماشي فـ?qa=1)
+if(CONFIG.PIXEL_ID&&new URLSearchParams(location.search).get('qa')!=='1'){
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init',CONFIG.PIXEL_ID);fbq('track','PageView');
+  let ic=false;document.addEventListener('focusin',e=>{if(!ic&&e.target.closest&&e.target.closest('#f')){ic=true;fbq('track','InitiateCheckout',{currency:'MAD'});}});
+}
+
+// media
+document.querySelectorAll('[data-img]').forEach(box=>{
+  const src = CONFIG.MEDIA[box.dataset.img]; if(!src) return;
+  const isVid = /\.mp4(\?|$)/i.test(src);
+  const el = document.createElement(isVid?'video':'img');
+  if(isVid){Object.assign(el,{src,autoplay:true,muted:true,loop:true,playsInline:true});el.setAttribute('playsinline','');}
+  else {el.src=src; el.alt='مقلاة إينوكس'; el.loading='lazy';}
+  const ph=box.querySelector('.ph'); if(ph) ph.style.display='none';
+  el.onerror=()=>{el.remove(); if(ph) ph.style.display='';};
+  box.appendChild(el);
+  if(box.dataset.cap){const c=document.createElement('div');c.className='cap';c.textContent=box.dataset.cap;box.appendChild(c);}
+});
+
+// audio
+if(CONFIG.AUDIO){const btn=document.getElementById('listen');const au=new Audio(CONFIG.AUDIO);btn.style.display='flex';
+  btn.onclick=()=>{if(au.paused){au.play().catch(()=>{});btn.textContent='⏸️ وقفي الصوت';}else{au.pause();btn.textContent='🔊 سمعي الشرح بالدارجة';}};
+  au.onended=()=>btn.textContent='🔊 سمعي الشرح بالدارجة';}
+
+// offers
+const offWrap=document.getElementById('offers');
+let sel = CONFIG.OFFERS.find(o=>o.def)||CONFIG.OFFERS[0];
+CONFIG.OFFERS.forEach(o=>{
+  const l=document.createElement('label'); l.className='off';
+  l.innerHTML=`${o.tag?`<span class="tag">${o.tag}</span>`:''}<input type="radio" name="offer" value="${o.id}" ${o===sel?'checked':''}>
+  <span class="t"><b>${o.title}</b><small>${o.sub}</small></span><span class="p">${o.price} درهم</span>`;
+  l.querySelector('input').onchange=()=>{sel=o;paint();};
+  offWrap.appendChild(l);
+});
+function paint(){
+  document.querySelectorAll('.off').forEach((l,i)=>l.classList.toggle('sel',CONFIG.OFFERS[i]===sel));
+  document.getElementById('total').textContent=sel.price+' درهم';
+}
+paint();
+const d=CONFIG.OFFERS.find(o=>o.def)||CONFIG.OFFERS[0];
+document.getElementById('heroPrice').textContent=d.price+' درهم';
+document.querySelector('.price .note').textContent=(d.qty>1?'لـ'+d.qty+' مقلات':'')+' · التوصيل فابور';
+
+// validation + submit
+const $=id=>document.getElementById(id);
+function normPhone(p){p=p.replace(/[\s\-\.]/g,'').replace(/^\+?212/,'0').replace(/^00212/,'0');return p;}
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  ['name','phone','city'].forEach(k=>$('e-'+k).textContent='');
+  const name=$('name').value.trim(), phone=normPhone($('phone').value), city=$('city').value.trim(), addr=city;
+  let ok=true;
+  if(name.length<3){$('e-name').textContent='عافاك كتب الإسم ديالك';ok=false;}
+  if(!/^0[5-7]\d{8}$/.test(phone)){$('e-phone').textContent='الرقم خاصو يكون 10 أرقام وكيبدا بـ 06 ولا 07 ولا 05';ok=false;}
+  if(city.length<2){$('e-city').textContent='عافاك كتب المدينة والحي';ok=false;}
+  if(!ok) return;
+  const b=$('sb'); b.disabled=true; b.textContent='كنصيفطو الطلب...';
+  const qs=new URLSearchParams(location.search);
+  const payload={offer_id:sel.id,name,phone,city,address:addr,event_id:EVENT_ID,
+    page:location.href.split('#')[0].split('?')[0],utm:adParams(),fbc:fbc(),fbp:cookie('_fbp'),qa:qs.get('qa')==='1'};
+  try{
+    const r=await fetch(CONFIG.ORDER_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const data=await r.json().catch(()=>({}));
+    if(!r.ok||!data.ok) throw new Error(data.error||r.status);
+    // Lead غير من بعد ما السيرفر أكد الطلب، بنفس الـevent_id اللي مشا لـSanadokom (dedup مع CAPI)
+    if(data.track&&window.fbq) fbq('track','Lead',{value:data.value,currency:'MAD',content_ids:['KZ-FRIT-12'],num_items:data.qty},{eventID:data.eventId});
+    $('formBox').style.display='none'; $('done').style.display='block';
+    $('order').scrollIntoView({behavior:'smooth'});
+  }catch(err){
+    b.disabled=false; b.textContent='أكّد الطلب ديالي ✓';
+    $('e-city').textContent='وقع مشكل فالإرسال، عاود جرب من فضلك.';
+  }
+});
+
+// sticky hide near form
+const st=$('sticky');
+new IntersectionObserver(es=>es.forEach(x=>st.classList.toggle('hide',x.isIntersecting)),{threshold:.15}).observe($('order'));
+$('y').textContent=new Date().getFullYear();
+</script>
+</body>
+</html>
