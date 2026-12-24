@@ -36,14 +36,24 @@ function limited(ip) {
   return arr.length > 5;
 }
 
+const SEC_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Content-Security-Policy': "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Strict-Transport-Security': 'max-age=31536000',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+};
+
 function send(res, code, obj) {
-  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.writeHead(code, { ...SEC_HEADERS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(obj));
 }
 
 function clientIp(req) {
-  const xf = (req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-  return xf || req.socket.remoteAddress || '';
+  // Traefik APPENDS the real client IP: the last entry is trustworthy, the first can be forged.
+  const parts = (req.headers['x-forwarded-for'] || '').split(',').map(x => x.trim()).filter(Boolean);
+  return parts[parts.length - 1] || req.socket.remoteAddress || '';
 }
 
 function normPhone(p) {
@@ -52,12 +62,22 @@ function normPhone(p) {
   return p;
 }
 
-const clean = (s, max) => String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
+const clean = (s, max) => String(s == null ? '' : s).replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, max);
+
+// --- same phone: max 2 forwarded orders / 24 h (duplicates & spam protection) ---
+const phoneHits = new Map();
+function phoneLimited(phone) {
+  const now = Date.now(), win = 24 * 3600 * 1000;
+  const arr = (phoneHits.get(phone) || []).filter(t => now - t < win);
+  if (phoneHits.size > 20000) for (const [k, v] of phoneHits) if (!v.some(t => now - t < win)) phoneHits.delete(k);
+  if (arr.length >= 2) { phoneHits.set(phone, arr); return true; }
+  arr.push(now); phoneHits.set(phone, arr); return false;
+}
 
 function readBody(req, limit = 20000) {
   return new Promise((resolve, reject) => {
     let size = 0; const chunks = [];
-    req.on('data', c => { size += c.length; if (size > limit) { reject(new Error('too_large')); req.destroy(); } else chunks.push(c); });
+    req.on('data', c => { size += c.length; if (size > limit) { reject(new Error('too_large')); req.pause(); } else chunks.push(c); });
     req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
     req.on('error', reject);
   });
@@ -68,7 +88,11 @@ async function handleOrder(req, res) {
   if (limited(ip)) return send(res, 429, { ok: false, error: 'rate_limited' });
 
   let b;
-  try { b = JSON.parse(await readBody(req)); } catch { return send(res, 400, { ok: false, error: 'bad_json' }); }
+  try { b = JSON.parse(await readBody(req)); } catch (e) {
+    if (e && e.message === 'too_large') { res.setHeader('Connection', 'close'); return send(res, 413, { ok: false, error: 'too_large' }); }
+    return send(res, 400, { ok: false, error: 'bad_json' });
+  }
+  if (!b || typeof b !== 'object') return send(res, 400, { ok: false, error: 'bad_json' });
 
   const offer = OFFERS[String(b.offer_id)];
   const name = clean(b.name, 80);
@@ -83,6 +107,17 @@ async function handleOrder(req, res) {
 
   const eventId = clean(b.event_id, 64) || crypto.randomUUID();
   const qa = b.qa === true;
+
+  // Bots: hidden field filled, or form sent < 3 s after page load -> fake success, not forwarded, no Lead.
+  const fillMs = Number(b.t);
+  if ((b.website && String(b.website).trim()) || (Number.isFinite(fillMs) && fillMs >= 0 && fillMs < 3000)) {
+    console.warn(`[order][BOT] dropped ip=${ip} fillMs=${b.t}`);
+    return send(res, 200, { ok: true, eventId, track: false });
+  }
+  if (!qa && phoneLimited(phone)) {
+    console.warn(`[order][DUP] phone limit reached ***${phone.slice(-3)} event=${eventId}`);
+    return send(res, 200, { ok: true, eventId, track: false, duplicate: true });
+  }
   const utm = (b.utm && typeof b.utm === 'object') ? b.utm : {};
 
   if (qa) {
@@ -141,7 +176,9 @@ async function handleOrder(req, res) {
 }
 
 function serveStatic(req, res) {
-  let urlPath = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  let urlPath;
+  try { urlPath = decodeURIComponent(new URL(req.url, 'http://x').pathname); }
+  catch { res.writeHead(400, SEC_HEADERS); return res.end(); }
   if (urlPath === '/') urlPath = '/index.html';
   const file = path.normalize(path.join(PUBLIC_DIR, urlPath));
   if (!file.startsWith(PUBLIC_DIR + path.sep)) { res.writeHead(403); return res.end(); }
@@ -152,15 +189,18 @@ function serveStatic(req, res) {
     }
     const ext = path.extname(file).toLowerCase();
     const cache = ext === '.html' ? 'no-cache' : 'public, max-age=604800';
-    res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff' });
+    res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': cache, ...SEC_HEADERS });
     fs.createReadStream(file).pipe(res);
   });
 }
+
+process.on('uncaughtException', e => console.error('[fatal-guard]', e && e.stack || e));
+process.on('unhandledRejection', e => console.error('[fatal-guard]', e && e.stack || e));
 
 http.createServer((req, res) => {
   const p = req.url.split('?')[0];
   if (p === '/api/orders' && req.method === 'POST') return handleOrder(req, res);
   if (p === '/api/health') return send(res, 200, { ok: true, sanadokomConfigured: Boolean(SANADOKOM_SECRET), sku: SKU });
-  if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
+  if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, SEC_HEADERS); return res.end(); }
   return serveStatic(req, res);
 }).listen(PORT, () => console.log(`Kouzenti landing on :${PORT} (Sanadokom configured: ${Boolean(SANADOKOM_SECRET)})`));

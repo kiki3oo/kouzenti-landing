@@ -273,6 +273,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:24px 0}
 <section class="sec" id="order"><div class="wrap">
   <div class="order">
     <div id="formBox">
+      <input type="text" id="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       <h2 style="text-align:center;margin:0">اختار العرض ديالك</h2>
       <p class="fine" style="margin-top:2px">الخلاص عند الاستلام · التوصيل فابور</p>
       <div class="offers" id="offers"></div>
@@ -350,6 +351,7 @@ const CONFIG = {
 /* ========================================== */
 
 // ad params (UTM / fbclid) — كيتحفظو حتى إلا تبدلات الصفحة
+const T0=Date.now();
 const EVENT_ID=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2));
 function cookie(n){const m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):undefined;}
 function adParams(){let s={};try{s=JSON.parse(localStorage.getItem('kz_ad')||'{}');}catch(e){}return s;}
@@ -414,7 +416,7 @@ $('f').addEventListener('submit',async e=>{
   if(!ok) return;
   const b=$('sb'); b.disabled=true; b.textContent='كنصيفطو الطلب...';
   const qs=new URLSearchParams(location.search);
-  const payload={offer_id:sel.id,name,phone,city,address:addr,event_id:EVENT_ID,
+  const payload={offer_id:sel.id,name,phone,city,address:addr,event_id:EVENT_ID,t:Date.now()-T0,website:($('hp')||{}).value||'',
     page:location.href.split('#')[0].split('?')[0],utm:adParams(),fbc:fbc(),fbp:cookie('_fbp'),qa:qs.get('qa')==='1'};
   try{
     const r=await fetch(CONFIG.ORDER_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
