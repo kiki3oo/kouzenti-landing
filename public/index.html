@@ -46,9 +46,13 @@ h2{font-size:26px;margin-bottom:14px}
 .hero h1{font-size:29px}
 .hero h1 em{font-style:normal;color:var(--brand)}
 .lead{color:var(--muted);margin:8px 0 14px}
-.price{display:flex;align-items:baseline;gap:12px;margin:6px 0 16px}
-.price .now{font-size:34px;font-weight:900;color:var(--brand)}
-.price .note{font-size:14px;color:var(--ok);font-weight:700}
+.prices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 16px}
+.prices div{background:var(--card);border:2px solid var(--brand);border-radius:14px;padding:8px 6px;text-align:center;line-height:1.3;min-height:66px}
+.prices small{display:block;font-size:15px;font-weight:700}
+.prices b{font-size:24px;font-weight:900;color:var(--brand);white-space:nowrap}
+.prices.top{margin:0 0 12px}
+.prices.top div{display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 6px;min-height:42px}
+.prices.top b{font-size:20px}
 .btn{display:block;width:100%;text-align:center;background:var(--brand);color:#fff;font-family:inherit;font-weight:900;font-size:20px;border:0;border-radius:14px;padding:16px;cursor:pointer;text-decoration:none;box-shadow:0 6px 18px rgba(217,72,15,.28)}
 .btn:active{transform:translateY(1px)}
 .trust{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
@@ -177,13 +181,14 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:24px 0}
 
 <!-- HERO -->
 <header class="hero"><div class="wrap">
+  <div class="prices top" data-prices></div>
   <div class="media heroimg" data-img="hero">
     <div class="ph"><b>🍟</b>صورة المنتوج</div>
   </div>
   <span class="badge">🌙 وجدي لرمضان · مقلاة إينوكس بالسلة والغطا</span>
   <h1>البريوات والسمبوسك والبطاطا… <em>بشوية ديال الزيت</em> وبلا ما تعمر الكوزينة بالتشطشيط</h1>
   <p class="lead">مقلاة عميقة وضيقة من الإينوكس: الزيت كيطلع فالعلو ماشي فالعرض، يعني كتحتاج زيت أقل باش يتغطاو الماكلة. معاها سلة باش تخرج الماكلة وتقطّر الزيت فثانية، وغطا باش تخبي الزيت.</p>
-  <div class="price"><span class="now" id="heroPrice">299 درهم</span><span class="note">للزوج · التوصيل فابور</span></div>
+  <div class="prices" data-prices></div>
   <a href="#order" class="btn">بغيت نطلب دابا ←</a>
   <button type="button" class="listen" id="listen">🔊 سمعي الشرح بالدارجة</button>
   <div class="trust">
@@ -195,7 +200,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:24px 0}
 
 <!-- VISUAL COMPARE -->
 <section class="sec alt"><div class="wrap">
-  <figure class="pic"><img src="images/compare.jpg" alt="شوفي الفرق: نفس الزيت فالطاوة وفالمقلاة" loading="eager"></figure>
+  <figure class="pic"><img src="images/compare.jpg" alt="شوفي الفرق: نفس الزيت فالطاوة وفالمقلاة" width="750" height="800" loading="eager"></figure>
 </div></section>
 
 <!-- STEPS -->
@@ -209,14 +214,49 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:24px 0}
   </div>
 </div></section>
 
+<!-- ORDER -->
+<section class="sec" id="order"><div class="wrap">
+  <div class="order">
+    <div id="formBox">
+      <input type="text" id="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;right:0;clip-path:inset(50%);width:1px;height:1px;opacity:0">
+      <h2 style="text-align:center;margin:0">اختار العرض ديالك</h2>
+      <p class="fine" style="margin-top:2px">الخلاص عند الاستلام · التوصيل فابور</p>
+      <div class="offers" id="offers"></div>
+
+      <form id="f" novalidate>
+        <label class="fl" for="name">الإسم الكامل</label>
+        <input class="in" id="name" autocomplete="name" placeholder="مثال: فاطمة الزهراء">
+        <div class="err" id="e-name"></div>
+
+        <label class="fl" for="phone">رقم الهاتف</label>
+        <input class="in" id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="06XXXXXXXX" dir="ltr" style="text-align:right">
+        <div class="err" id="e-phone"></div>
+
+        <label class="fl" for="city">المدينة والعنوان</label>
+        <input class="in" id="city" autocomplete="street-address" placeholder="مثال: الدار البيضاء، حي السلام">
+        <div class="err" id="e-city"></div>
+
+        <div class="sum"><span>المجموع</span><span id="total">299 درهم</span></div>
+        <button class="btn" type="submit" id="sb">أكّد الطلب ديالي ✓</button>
+        <p class="fine">غادي نعيطو ليك باش نأكدو قبل الإرسال. ما كتخلص حتى توصلك وتشوفها.</p>
+      </form>
+    </div>
+    <div class="done" id="done">
+      <b>✅</b>
+      <h2>توصلنا بالطلب ديالك!</h2>
+      <p>غادي نعيطو ليك قريب باش نأكدو معاك. خلي التليفون قريب منك 🙏</p>
+    </div>
+  </div>
+</div></section>
+
 <!-- MULTI -->
 <section class="sec alt"><div class="wrap">
-  <figure class="pic"><img src="images/multi.jpg" alt="مقلاة وحدة 4 خدمات: قلي، سلق، تصفية، تخزين" loading="lazy"></figure>
+  <figure class="pic"><img src="images/multi.jpg" alt="مقلاة وحدة 4 خدمات: قلي، سلق، تصفية، تخزين" width="750" height="1004" loading="lazy"></figure>
 </div></section>
 
 <!-- HANDLE -->
 <section class="sec"><div class="wrap">
-  <figure class="pic"><img src="images/handle.jpg" alt="يد طويلة بالسيليكون، يديك بعيدة على الزيت السخون" loading="lazy"></figure>
+  <figure class="pic"><img src="images/handle.jpg" alt="يد طويلة بالسيليكون، يديك بعيدة على الزيت السخون" width="750" height="1001" loading="lazy"></figure>
 </div></section>
 
 <!-- PROBLEM -->
@@ -266,41 +306,6 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:24px 0}
     <div><i>🍗</i>دجاج وكفتة</div>
     <div><i>🍤</i>كروكيت</div>
     <div><i>🍝</i>تسلق المقارونية والخضرة</div>
-  </div>
-</div></section>
-
-<!-- ORDER -->
-<section class="sec" id="order"><div class="wrap">
-  <div class="order">
-    <div id="formBox">
-      <input type="text" id="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;right:0;clip-path:inset(50%);width:1px;height:1px;opacity:0">
-      <h2 style="text-align:center;margin:0">اختار العرض ديالك</h2>
-      <p class="fine" style="margin-top:2px">الخلاص عند الاستلام · التوصيل فابور</p>
-      <div class="offers" id="offers"></div>
-
-      <form id="f" novalidate>
-        <label class="fl" for="name">الإسم الكامل</label>
-        <input class="in" id="name" autocomplete="name" placeholder="مثال: فاطمة الزهراء">
-        <div class="err" id="e-name"></div>
-
-        <label class="fl" for="phone">رقم الهاتف</label>
-        <input class="in" id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="06XXXXXXXX" dir="ltr" style="text-align:right">
-        <div class="err" id="e-phone"></div>
-
-        <label class="fl" for="city">المدينة والعنوان</label>
-        <input class="in" id="city" autocomplete="street-address" placeholder="مثال: الدار البيضاء، حي السلام">
-        <div class="err" id="e-city"></div>
-
-        <div class="sum"><span>المجموع</span><span id="total">299 درهم</span></div>
-        <button class="btn" type="submit" id="sb">أكّد الطلب ديالي ✓</button>
-        <p class="fine">غادي نعيطو ليك باش نأكدو قبل الإرسال. ما كتخلص حتى توصلك وتشوفها.</p>
-      </form>
-    </div>
-    <div class="done" id="done">
-      <b>✅</b>
-      <h2>توصلنا بالطلب ديالك!</h2>
-      <p>غادي نعيطو ليك قريب باش نأكدو معاك. خلي التليفون قريب منك 🙏</p>
-    </div>
   </div>
 </div></section>
 
@@ -398,9 +403,10 @@ function paint(){
   document.getElementById('total').textContent=sel.price+' درهم';
 }
 paint();
-const d=CONFIG.OFFERS.find(o=>o.def)||CONFIG.OFFERS[0];
-document.getElementById('heroPrice').textContent=d.price+' درهم';
-document.querySelector('.price .note').textContent=(d.qty>1?'لـ'+d.qty+' مقلات':'')+' · التوصيل فابور';
+// الأثمنة الفوق: وحدة وجوج، من نفس CONFIG ديال الفورم
+document.querySelectorAll('[data-prices]').forEach(box=>{
+  box.innerHTML=CONFIG.OFFERS.slice(0,2).map(o=>`<div><small>${o.qty===1?'وحدة':'جوج'}</small><b>${o.price} درهم</b></div>`).join('');
+});
 
 // validation + submit
 const $=id=>document.getElementById(id);
