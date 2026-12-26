@@ -50,10 +50,36 @@ function send(res, code, obj) {
   res.end(JSON.stringify(obj));
 }
 
+// Cloudflare's addresses (https://www.cloudflare.com/ips). Behind Cloudflare every request reaches
+// Traefik from one of them, and the visitor's real address is in cf-connecting-ip.
+const CLOUDFLARE_V4 = ['173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18',
+  '108.162.192.0/18', '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17', '162.158.0.0/15',
+  '104.16.0.0/13', '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22'];
+const CLOUDFLARE_V6 = ['2400:cb00', '2606:4700', '2803:f800', '2405:b500', '2405:8100', '2c0f:f248']; // /32 prefixes
+const v4ToInt = ip => ip.split('.').reduce((n, part) => n * 256 + Number(part), 0);
+function fromCloudflare(ip) {
+  const addr = String(ip || '').replace(/^::ffff:/i, '');
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(addr)) {
+    const n = v4ToInt(addr);
+    return CLOUDFLARE_V4.some(cidr => {
+      const [base, bits] = cidr.split('/');
+      const size = 2 ** (32 - Number(bits));
+      return Math.floor(n / size) === Math.floor(v4ToInt(base) / size);
+    });
+  }
+  const lower = addr.toLowerCase();
+  if (/^2a06:98c[0-7]:/.test(lower)) return true; // 2a06:98c0::/29
+  return CLOUDFLARE_V6.some(prefix => lower.startsWith(prefix + ':'));
+}
+
 function clientIp(req) {
-  // Traefik APPENDS the real client IP: the last entry is trustworthy, the first can be forged.
+  // Traefik APPENDS the address it saw: the last entry is trustworthy, the first can be forged.
   const parts = (req.headers['x-forwarded-for'] || '').split(',').map(x => x.trim()).filter(Boolean);
-  return parts[parts.length - 1] || req.socket.remoteAddress || '';
+  const seen = parts[parts.length - 1] || req.socket.remoteAddress || '';
+  // Behind Cloudflare that address is a Cloudflare server shared by many visitors: the real one is in
+  // cf-connecting-ip, believed only when the request really comes from Cloudflare.
+  const visitor = String(req.headers['cf-connecting-ip'] || '').trim();
+  return visitor && fromCloudflare(seen) ? visitor : seen;
 }
 
 function normPhone(p) {
