@@ -166,6 +166,8 @@ details p{color:var(--muted);margin-top:8px;font-size:15px}
 .four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 8px}
 .four span{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 2px;text-align:center;font-size:28px;line-height:1.2}
 .four b{display:block;font-size:15px}
+.wa{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;background:#fff;border:2px solid #1da851;color:#12803c;font-weight:900;font-size:17px;border-radius:14px;padding:11px;text-decoration:none}
+.wa svg{width:24px;height:24px;flex:none}
 /* sticky */
 .sticky{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:10px 18px;z-index:9;transition:transform .25s}
 .sticky.hide{transform:translateY(110%)}
@@ -190,6 +192,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:24px 0}
   <p class="lead">مقلاة عميقة وضيقة من الإينوكس: الزيت كيطلع فالعلو ماشي فالعرض، يعني كتحتاج زيت أقل باش يتغطاو الماكلة. معاها سلة باش تخرج الماكلة وتقطّر الزيت فثانية، وغطا باش تخبي الزيت.</p>
   <div class="prices" data-prices></div>
   <a href="#order" class="btn">بغيت نطلب دابا ←</a>
+  <a class="wa" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg>عندك سؤال؟ سولنا فواتساب</a>
   <button type="button" class="listen" id="listen">🔊 سمعي الشرح بالدارجة</button>
   <div class="trust">
     <div><i>📦</i>حل الكولي قبل ما تخلص</div>
@@ -239,6 +242,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:24px 0}
         <div class="sum"><span>المجموع</span><span id="total">299 درهم</span></div>
         <button class="btn" type="submit" id="sb">أكّد الطلب ديالي ✓</button>
         <p class="fine">غادي نعيطو ليك باش نأكدو قبل الإرسال. ما كتخلص حتى توصلك وتشوفها.</p>
+        <a class="wa" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg>عندك سؤال؟ سولنا فواتساب</a>
       </form>
     </div>
     <div class="done" id="done">
@@ -341,6 +345,8 @@ const CONFIG = {
   ORDER_ENDPOINT: "/api/orders",
   // Meta Pixel ID (dataset Kouzenti). خاوي = الـPixel طافي
   PIXEL_ID: "2925007491212278",
+  // واتساب فقط (ماشي للمكالمات)
+  WHATSAPP: "212720991683",
   PRODUCT: "Friteuse Inox",
   OFFERS: [
     {id:"1", qty:1, price:199, title:"مقلاة وحدة",          sub:"للاستعمال اليومي"},
@@ -369,6 +375,12 @@ if(CONFIG.PIXEL_ID&&new URLSearchParams(location.search).get('qa')!=='1'){
   fbq('init',CONFIG.PIXEL_ID);fbq('track','PageView');
   let ic=false;document.addEventListener('focusin',e=>{if(!ic&&e.target.closest&&e.target.closest('#f')){ic=true;fbq('track','InitiateCheckout',{currency:'MAD'});}});
 }
+
+// واتساب
+document.querySelectorAll('[data-wa]').forEach(a=>{
+  a.href='https://wa.me/'+CONFIG.WHATSAPP+'?text='+encodeURIComponent('السلام، عندي سؤال على مقلاة الإينوكس');
+  a.addEventListener('click',()=>{if(window.fbq)fbq('track','Contact');});
+});
 
 // media
 document.querySelectorAll('[data-img]').forEach(box=>{
