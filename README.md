@@ -20,3 +20,6 @@ Open the page with `?qa=1`: the order is validated but NOT sent to Sanadokom and
 
 ## Pixel
 Set `PIXEL_ID` in `public/index.html` (CONFIG). The browser Lead uses the same `event_id` sent to Sanadokom (dedup with CAPI).
+
+## Microsoft Clarity
+Set `CLARITY_ID` in `public/index.html` (CONFIG); empty = off. It is also off with `?qa=1`. The order form is masked (`data-clarity-mask`), so names, phones and addresses are not recorded. Events: `form_start`, `whatsapp_click`, `order_ok`.

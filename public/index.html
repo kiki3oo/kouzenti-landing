@@ -226,7 +226,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:24px 0}
       <p class="fine" style="margin-top:2px">الخلاص عند الاستلام · التوصيل فابور</p>
       <div class="offers" id="offers"></div>
 
-      <form id="f" novalidate>
+      <form id="f" novalidate data-clarity-mask="true">
         <label class="fl" for="name">الإسم الكامل</label>
         <input class="in" id="name" autocomplete="name" placeholder="مثال: فاطمة الزهراء">
         <div class="err" id="e-name"></div>
@@ -356,6 +356,8 @@ const CONFIG = {
   ORDER_ENDPOINT: "/api/orders",
   // Meta Pixel ID (dataset Kouzenti). خاوي = الـPixel طافي
   PIXEL_ID: "2925007491212278",
+  // Microsoft Clarity project ID (heatmaps + تسجيل الزيارات). خاوي = طافي
+  CLARITY_ID: "",
   // واتساب فقط (ماشي للمكالمات)
   WHATSAPP: "212720991683",
   PRODUCT: "Friteuse Inox",
@@ -388,10 +390,16 @@ if(CONFIG.PIXEL_ID&&new URLSearchParams(location.search).get('qa')!=='1'){
   let ic=false;document.addEventListener('focusin',e=>{if(!ic&&e.target.closest&&e.target.closest('#f')){ic=true;fbq('track','InitiateCheckout',{currency:'MAD'});}});
 }
 
+// Microsoft Clarity (كيتشعل غير إلا تعمر CLARITY_ID، وماشي فـ?qa=1). الفورم مخبي بـdata-clarity-mask
+if(CONFIG.CLARITY_ID&&new URLSearchParams(location.search).get('qa')!=='1'){
+  (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,'clarity','script',CONFIG.CLARITY_ID);
+  let fs=false;document.addEventListener('focusin',e=>{if(!fs&&e.target.closest&&e.target.closest('#f')){fs=true;clarity('event','form_start');}});
+}
+
 // واتساب
 document.querySelectorAll('[data-wa]').forEach(a=>{
   a.href='https://wa.me/'+CONFIG.WHATSAPP+'?text='+encodeURIComponent('السلام، عندي سؤال على مقلاة الإينوكس');
-  a.addEventListener('click',()=>{if(window.fbq)fbq('track','Contact');});
+  a.addEventListener('click',()=>{if(window.fbq)fbq('track','Contact');if(window.clarity)clarity('event','whatsapp_click');});
 });
 
 // media
@@ -454,6 +462,7 @@ $('f').addEventListener('submit',async e=>{
     if(!r.ok||!data.ok) throw new Error(data.error||r.status);
     // Lead غير من بعد ما السيرفر أكد الطلب، بنفس الـevent_id اللي مشا لـSanadokom (dedup مع CAPI)
     if(data.track&&window.fbq) fbq('track','Lead',{value:data.value,currency:'MAD',content_ids:['KZ-FRIT-12'],num_items:data.qty},{eventID:data.eventId});
+    if(data.track&&window.clarity) clarity('event','order_ok');
     $('formBox').style.display='none'; $('done').style.display='block';
     $('order').scrollIntoView({behavior:'smooth'});
   }catch(err){
