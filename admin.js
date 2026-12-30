@@ -57,14 +57,47 @@ setInterval(() => {
   fs.writeFile(STATS_FILE, JSON.stringify(visits), (e) => e && console.error('[admin] visits save', e.message));
 }, 30000).unref();
 
-function recordVisit(ip, ua) {
-  if (/bot|crawl|spider|facebookexternalhit|preview|monitor|curl|wget/i.test(String(ua || ''))) return;
+/** Where the visitor comes from: Meta's utm_source ({{site_source_name}}), the in-app browser, then the referrer. */
+function platformOf({ utmSource, ua, referer }) {
+  const u = String(utmSource || '').toLowerCase();
+  if (/^(ig|instagram)/.test(u)) return 'Instagram';
+  if (/^(fb|facebook)/.test(u)) return 'Facebook';
+  if (/^(msg|messenger)/.test(u)) return 'Messenger';
+  if (/^an$|audience/.test(u)) return 'Audience Network';
+  if (/tiktok/.test(u)) return 'TikTok';
+  if (/whatsapp/.test(u)) return 'WhatsApp';
+  const a = String(ua || '');
+  if (/Instagram/i.test(a)) return 'Instagram';
+  if (/FBAN|FBAV|FB_IAB|FBIOS|FB4A/i.test(a)) return 'Facebook';
+  if (/musical_ly|TikTok|BytedanceWebview/i.test(a)) return 'TikTok';
+  if (/WhatsApp/i.test(a)) return 'WhatsApp';
+  const r = String(referer || '').toLowerCase();
+  if (r.includes('instagram')) return 'Instagram';
+  if (r.includes('facebook') || r.includes('fb.com')) return 'Facebook';
+  if (r.includes('google')) return 'Google';
+  if (r.includes('tiktok')) return 'TikTok';
+  if (r && !r.includes('kouzenti')) return 'Autre site';
+  return 'Direct / inconnu';
+}
+
+function recordVisit(ip, ua, { utmSource, referer, city } = {}) {
+  if (/bot|crawl|spider|facebookexternalhit|preview|monitor|curl|wget|headless/i.test(String(ua || ''))) return;
   const day = dayOf(Date.now());
   if (todaySeen.day !== day) todaySeen = { day, salt: crypto.randomBytes(16).toString('hex'), set: new Set() };
   const v = visits[day] || (visits[day] = { views: 0, uniques: 0 });
   v.views++;
   const h = crypto.createHash('sha256').update(todaySeen.salt + String(ip)).digest('hex').slice(0, 16);
-  if (!todaySeen.set.has(h)) { todaySeen.set.add(h); v.uniques++; }
+  if (!todaySeen.set.has(h)) {
+    todaySeen.set.add(h);
+    v.uniques++;
+    // Counted once per visitor and day.
+    const src = platformOf({ utmSource, ua, referer });
+    v.sources = v.sources || {};
+    v.sources[src] = (v.sources[src] || 0) + 1;
+    const c = String(city || '').trim() || 'Inconnue';
+    v.cities = v.cities || {};
+    v.cities[c] = (v.cities[c] || 0) + 1;
+  }
   visitsDirty = true;
 }
 
@@ -114,7 +147,7 @@ function loginFailed(ip) { (loginHits.get(ip) || loginHits.set(ip, []).get(ip)).
 // ---------- html ----------
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const mad = (n) => `${Math.round(n).toLocaleString('fr-FR')} DH`;
-const pct = (a, b) => (b ? `${((a / b) * 100).toFixed(1)} %` : '—');
+const pct = (a, b) => (b && a <= b ? `${((a / b) * 100).toFixed(1)} %` : '—'); // — when the visits of that period were not tracked yet
 const timeFmt = (ts) => new Intl.DateTimeFormat('fr-FR', { timeZone: TZ, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(ts));
 const maskPhone = (p) => (p ? String(p).replace(/^(\d{4})\d{3}(\d{3})$/, '$1•••$2') : '');
 
@@ -229,7 +262,20 @@ function dashboard(url, health) {
 
   let views = 0, uniques = 0;
   const dayRows = [];
-  for (const [d, v] of Object.entries(visits)) if (d >= from && d <= to) { views += v.views; uniques += v.uniques; }
+  const srcVisits = new Map(), cityVisits = new Map();
+  for (const [d, v] of Object.entries(visits)) if (d >= from && d <= to) {
+    views += v.views; uniques += v.uniques;
+    for (const [k, n] of Object.entries(v.sources || {})) srcVisits.set(k, (srcVisits.get(k) || 0) + n);
+    for (const [k, n] of Object.entries(v.cities || {})) cityVisits.set(k, (cityVisits.get(k) || 0) + n);
+  }
+  const srcOrders = new Map();
+  for (const o of sent) { const k = o.platform || 'Direct / inconnu'; srcOrders.set(k, (srcOrders.get(k) || 0) + 1); }
+  const srcKeys = [...new Set([...srcVisits.keys(), ...srcOrders.keys()])].sort((a, b) => (srcVisits.get(b) || 0) - (srcVisits.get(a) || 0));
+  const srcTable = srcKeys.length
+    ? `<table><tr><th>Source</th><th>Visiteurs</th><th>Commandes</th><th>Conversion</th></tr>${srcKeys.map((k) => `<tr><td><b>${esc(k)}</b></td><td>${srcVisits.get(k) || 0}</td><td>${srcOrders.get(k) || 0}</td><td>${pct(srcOrders.get(k) || 0, srcVisits.get(k) || 0)}</td></tr>`).join('')}</table>`
+    : '<p style="color:var(--muted);font-size:13px;margin:0">Rien pour cette période.</p>';
+  const cityEntries = [...cityVisits.entries()].sort((a, b) => b[1] - a[1]);
+  const onlyUnknown = cityEntries.length && cityEntries.every(([k]) => k === 'Inconnue');
   const days = [...new Set([...Object.keys(visits), ...inRange.map((o) => dayOf(o.ts))])].filter((d) => d >= from && d <= to).sort().reverse();
   for (const d of days) {
     const dayOrders = inRange.filter((o) => dayOf(o.ts) === d && o.status === 'sent');
@@ -279,8 +325,12 @@ function dashboard(url, health) {
     </div>
     <div class="box"><h2><i>📈</i> Évolution par jour</h2>${chart}</div>
     <div class="two">
+      <div class="box"><h2><i>📱</i> D\u2019où viennent les visiteurs</h2>${srcTable}<p class="foot">Facebook / Instagram : lu dans le lien de la pub (utm_source) ou dans le navigateur de l\u2019appli.</p></div>
+      <div class="box"><h2><i>🗺️</i> Villes des visiteurs</h2>${onlyUnknown ? '<p style="font-size:13px;margin:0">Ville non disponible : activez dans Cloudflare <b>Règles &gt; Transformations gérées &gt; « Ajouter les en-têtes de localisation des visiteurs »</b>.</p>' : bars(cityEntries, 10)}<p class="foot">Ville estimée depuis l\u2019adresse IP (Cloudflare) : approximative sur les réseaux mobiles.</p></div>
+    </div>
+    <div class="two">
       <div class="box"><h2><i>🍳</i> Offres choisies</h2>${bars(count(sent, (o) => `${o.qty} pièce${o.qty > 1 ? 's' : ''} — ${mad(o.total)}`))}</div>
-      <div class="box"><h2><i>📍</i> Villes</h2>${bars(count(sent, (o) => o.city))}</div>
+      <div class="box"><h2><i>📍</i> Villes des commandes</h2>${bars(count(sent, (o) => o.city))}</div>
       <div class="box"><h2><i>📣</i> Publicités (utm_content)</h2>${bars(count(sent, (o) => o.utmContent || o.source || 'sans pub'))}</div>
       <div class="box"><h2><i>🗂️</i> Campagnes (utm_campaign)</h2>${bars(count(sent, (o) => o.utmCampaign || 'sans campagne'))}</div>
     </div>
@@ -330,4 +380,4 @@ async function handleAdmin(req, res, { clientIp, readBody, health }) {
   return true;
 }
 
-module.exports = { handleAdmin, recordOrder, recordVisit, maskPhone };
+module.exports = { handleAdmin, recordOrder, recordVisit, platformOf };

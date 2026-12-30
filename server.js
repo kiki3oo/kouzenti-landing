@@ -73,6 +73,13 @@ function fromCloudflare(ip) {
   return CLOUDFLARE_V6.some(prefix => lower.startsWith(prefix + ':'));
 }
 
+function safeDecode(v) { try { return decodeURIComponent(String(v || '')); } catch { return String(v || ''); } }
+
+function lastHop(req) {
+  const parts = (req.headers['x-forwarded-for'] || '').split(',').map(x => x.trim()).filter(Boolean);
+  return parts[parts.length - 1] || req.socket.remoteAddress || '';
+}
+
 function clientIp(req) {
   // Traefik APPENDS the address it saw: the last entry is trustworthy, the first can be forged.
   const parts = (req.headers['x-forwarded-for'] || '').split(',').map(x => x.trim()).filter(Boolean);
@@ -152,6 +159,7 @@ async function handleOrder(req, res) {
     eventId, offer: String(b.offer_id), qty: offer.qty, total: offer.total, name, phone, city,
     address: clean(b.address, 200), utmCampaign: clean(utm.utm_campaign, 100), utmContent: clean(utm.utm_content, 100),
     source: clean(utm.utm_source, 100),
+    platform: admin.platformOf({ utmSource: utm.utm_source, ua: req.headers['user-agent'], referer: b.referrer }),
   };
 
   if (qa) {
@@ -227,7 +235,16 @@ function serveStatic(req, res) {
       return res.end('Not found');
     }
     const ext = path.extname(file).toLowerCase();
-    if (urlPath === '/index.html' && req.method === 'GET') admin.recordVisit(clientIp(req), req.headers['user-agent']);
+    if (urlPath === '/index.html' && req.method === 'GET') {
+      const q = new URL(req.url, 'http://x').searchParams;
+      const viaCloudflare = fromCloudflare(lastHop(req));
+      admin.recordVisit(clientIp(req), req.headers['user-agent'], {
+        utmSource: q.get('utm_source') || '',
+        referer: req.headers.referer || '',
+        // Cloudflare "visitor location headers" (Managed Transforms); trusted only when the request came through Cloudflare.
+        city: viaCloudflare ? safeDecode(req.headers['cf-ipcity']).slice(0, 60) : '',
+      });
+    }
     const cache = ext === '.html' ? 'no-cache' : 'public, max-age=604800';
     res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': cache, ...SEC_HEADERS });
     fs.createReadStream(file).pipe(res);
