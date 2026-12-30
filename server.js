@@ -5,6 +5,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const admin = require('./admin');
 
 const PORT = Number(process.env.PORT || 3000);
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -138,20 +139,29 @@ async function handleOrder(req, res) {
   const fillMs = Number(b.t);
   if ((b.website && String(b.website).trim()) || (Number.isFinite(fillMs) && fillMs >= 0 && fillMs < 3000)) {
     console.warn(`[order][BOT] dropped ip=${ip} fillMs=${b.t}`);
+    admin.recordOrder({ status: 'bot', eventId, offer: String(b.offer_id) });
     return send(res, 200, { ok: true, eventId, track: false });
   }
   if (!qa && phoneLimited(phone)) {
     console.warn(`[order][DUP] phone limit reached ***${phone.slice(-3)} event=${eventId}`);
+    admin.recordOrder({ status: 'duplicate', eventId, offer: String(b.offer_id), qty: offer.qty, total: offer.total, name, phone, city, error: 'Même numéro : plus de 2 commandes en 24 h' });
     return send(res, 200, { ok: true, eventId, track: false, duplicate: true });
   }
   const utm = (b.utm && typeof b.utm === 'object') ? b.utm : {};
+  const logBase = {
+    eventId, offer: String(b.offer_id), qty: offer.qty, total: offer.total, name, phone, city,
+    address: clean(b.address, 200), utmCampaign: clean(utm.utm_campaign, 100), utmContent: clean(utm.utm_content, 100),
+    source: clean(utm.utm_source, 100),
+  };
 
   if (qa) {
     console.log(`[order][QA] offer=${b.offer_id} event=${eventId} (not sent to Sanadokom)`);
+    admin.recordOrder({ ...logBase, status: 'qa' });
     return send(res, 200, { ok: true, qa: true, eventId, track: false });
   }
   if (!SANADOKOM_SECRET) {
     console.error('[order] SANADOKOM_SECRET is not set — order NOT forwarded');
+    admin.recordOrder({ ...logBase, status: 'failed', error: 'SANADOKOM_SECRET non configuré' });
     return send(res, 503, { ok: false, error: 'not_configured' });
   }
 
@@ -190,13 +200,16 @@ async function handleOrder(req, res) {
     let data = null; try { data = JSON.parse(text); } catch {}
     if (!r.ok) {
       console.error(`[order] Sanadokom HTTP ${r.status} event=${eventId} body=${text.slice(0, 300)}`);
+      admin.recordOrder({ ...logBase, status: 'failed', error: `Sanadokom HTTP ${r.status}` });
       return send(res, 502, { ok: false, error: 'upstream', status: r.status });
     }
     const orderNumber = data && (data.orderNumber || (data.order && (data.order.orderNumber || data.order.id)) || data.id);
     console.log(`[order] OK event=${eventId} offer=${b.offer_id} sanadokom=${orderNumber || '?'}`);
+    admin.recordOrder({ ...logBase, status: 'sent', orderNumber: orderNumber ? String(orderNumber) : '' });
     return send(res, 200, { ok: true, eventId, orderNumber: orderNumber || null, value: offer.total, qty: offer.qty, track: true });
   } catch (e) {
     console.error(`[order] Sanadokom error event=${eventId}: ${e.name} ${e.message}`);
+    admin.recordOrder({ ...logBase, status: 'failed', error: `Réseau/délai : ${e.name}` });
     return send(res, 504, { ok: false, error: 'timeout_or_network' });
   }
 }
@@ -214,6 +227,7 @@ function serveStatic(req, res) {
       return res.end('Not found');
     }
     const ext = path.extname(file).toLowerCase();
+    if (urlPath === '/index.html' && req.method === 'GET') admin.recordVisit(clientIp(req), req.headers['user-agent']);
     const cache = ext === '.html' ? 'no-cache' : 'public, max-age=604800';
     res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': cache, ...SEC_HEADERS });
     fs.createReadStream(file).pipe(res);
@@ -223,8 +237,12 @@ function serveStatic(req, res) {
 process.on('uncaughtException', e => console.error('[fatal-guard]', e && e.stack || e));
 process.on('unhandledRejection', e => console.error('[fatal-guard]', e && e.stack || e));
 
-http.createServer((req, res) => {
+http.createServer(async (req, res) => {
   const p = req.url.split('?')[0];
+  if (p === '/admin' || p.startsWith('/admin/')) {
+    return admin.handleAdmin(req, res, { clientIp, readBody, health: () => ({ sanadokomConfigured: Boolean(SANADOKOM_SECRET) }) })
+      .catch((e) => { console.error('[admin]', e); if (!res.headersSent) { res.writeHead(500); res.end(); } });
+  }
   if (p === '/api/orders' && req.method === 'POST') return handleOrder(req, res);
   if (p === '/api/health') return send(res, 200, { ok: true, sanadokomConfigured: Boolean(SANADOKOM_SECRET), sku: SKU });
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, SEC_HEADERS); return res.end(); }
